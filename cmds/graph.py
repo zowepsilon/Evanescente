@@ -92,7 +92,7 @@ class Graph(commands.Cog):
         for a in attrs.split():
             try:
                 mode, rest = a.split(':')
-                name, value = a.split('=')
+                name, value = rest.split('=')
                 if mode not in ('graph', 'node', 'edge'):
                     raise RuntimeException
             except:
