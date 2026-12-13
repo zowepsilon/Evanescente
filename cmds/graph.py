@@ -79,8 +79,11 @@ class Graph(commands.Cog):
 
     @graph.command(name='advanced')
     @debuggable
-    async def graph_advanced(self, ctx, *, attrs: str):
-        graph = self.render()
+    async def graph_advanced(self, ctx, engine: str, *, attrs: str):
+        try:
+            graph = self.render(engine=engine)
+        except:
+            return await ctx.send(f"Engine invalide: {engine}")
 
         for a in attrs.split():
             try:
