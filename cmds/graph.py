@@ -79,7 +79,7 @@ class Graph(commands.Cog):
 
     @graph.command(name='advanced')
     @debuggable
-    async def graph_advanced(self, ctx, engine: str, *, attrs: str):
+    async def graph_advanced(self, ctx, engine: str, *, attrs: str = ""):
         try:
             graph = self.render(engine=engine)
         except:
