@@ -24,10 +24,11 @@ class Graph(commands.Cog):
         if center is not None:
             # If `center` hasn't met anyone, then let them feel the weight of their own loneliness.
             nodes.add(center)
-
+    
         graph_attr = {a[1]: a[2] for a in attrs if a[0] == "graph"}
         node_attr = {a[1]: a[2] for a in attrs if a[0] == "node"}
         edge_attr = {a[1]: a[2] for a in attrs if a[0] == "edge"}
+        print(attrs)
         print(graph_attr)
         print(node_attr)
         print(edge_attr)
