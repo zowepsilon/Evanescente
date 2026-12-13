@@ -13,7 +13,7 @@ class Graph(commands.Cog):
 
         self.db = GraphDb(self.bot.cursor, "MeetingGraph")
 
-    def render(self, *, center: int = None, engine: str = None) -> graphviz.Graph:
+    def render(self, *, center: int = None, engine: str = None, attrs: list[str, str, str] = ()) -> graphviz.Graph:
         if center is None:
             edges = self.db.get_graph()
         else:
@@ -24,9 +24,13 @@ class Graph(commands.Cog):
         if center is not None:
             # If `center` hasn't met anyone, then let them feel the weight of their own loneliness.
             nodes.add(center)
+
+        graph_attr = {a[1]: a[2] for a in attrs if a[0] == "graph"}
+        node_attr = {a[1]: a[2] for a in attrs if a[0] == "node"}
+        edge_attr = {a[1]: a[2] for a in attrs if a[0] == "edge"}
         
         if center is None:
-            g = graphviz.Graph(format='png', engine=engine)
+            g = graphviz.Graph(format='png', engine=engine, graph_attr=graph_attr, node_attr=node_attr, edge_attr=edge_attr)
         else:
             g = graphviz.Graph(format='png', engine=(engine or 'twopi'), graph_attr={'root': str(center), "overlap": "false"})
 
@@ -80,11 +84,7 @@ class Graph(commands.Cog):
     @graph.command(name='advanced')
     @debuggable
     async def graph_advanced(self, ctx, engine: str, *, attrs: str = ""):
-        try:
-            graph = self.render(engine=engine)
-        except:
-            return await ctx.send(f"Engine invalide: {engine}")
-
+        attrs2 = []
         for a in attrs.split():
             try:
                 mode, rest = a.split(':')
@@ -93,8 +93,14 @@ class Graph(commands.Cog):
                     raise RuntimeException
             except:
                 return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
+            
+            attrs2.append((mode, name, value))
 
-            graph.attr(mode, **{name: value})
+        try:
+            graph = self.render(engine=engine, attrs=attrs)
+        except:
+            return await ctx.send(f"Engine invalide: {engine}")
+    
 
         rendered = io.BytesIO(graph.pipe())
 
