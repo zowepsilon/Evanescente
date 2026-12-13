@@ -101,7 +101,7 @@ class Graph(commands.Cog):
             attrs2.append((mode, name, value))
 
         try:
-            graph = self.render(engine=engine, attrs=attrs)
+            graph = self.render(engine=engine, attrs=attrs2)
         except:
             return await ctx.send(f"Engine invalide: {engine}")
     
