@@ -3,6 +3,7 @@ from discord.ext import commands
 
 import io
 import graphviz
+import asyncio
 
 from utils import debuggable, sanitize, GraphDb
 
@@ -84,31 +85,32 @@ class Graph(commands.Cog):
     @graph.command(name='advanced')
     @debuggable
     async def graph_advanced(self, ctx, engine: str, *, attrs: str = ""):
-        async with asyncio.timeout(10):
-            attrs2 = []
-            for a in attrs.split():
+        try:
+            async with asyncio.timeout(10):
+                attrs2 = []
+                for a in attrs.split():
+                    try:
+                        mode, rest = a.split(':')
+                        name, value = rest.split('=')
+                        if mode not in ('graph', 'node', 'edge'):
+                            raise RuntimeException
+                    except:
+                        return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
+                    
+                    attrs2.append((mode, name, value))
+
                 try:
-                    mode, rest = a.split(':')
-                    name, value = rest.split('=')
-                    if mode not in ('graph', 'node', 'edge'):
-                        raise RuntimeException
+                    graph = self.render(engine=engine, attrs=attrs2)
                 except:
-                    return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
-                
-                attrs2.append((mode, name, value))
+                    return await ctx.send(f"Engine invalide: {engine}")
+            
 
-            try:
-                graph = self.render(engine=engine, attrs=attrs2)
-            except:
-                return await ctx.send(f"Engine invalide: {engine}")
-        
+                rendered = io.BytesIO(graph.pipe())
 
-            rendered = io.BytesIO(graph.pipe())
+                file = discord.File(rendered, filename="graph.png")
+                await ctx.send(file=file)
 
-            file = discord.File(rendered, filename="graph.png")
-            await ctx.send(file=file)
-
-            rendered.close()
+                rendered.close()
         except TimeoutError:
             await ctx.send("`?graph advanced` timed out!")
 
