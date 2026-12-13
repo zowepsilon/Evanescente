@@ -82,37 +82,37 @@ class Graph(commands.Cog):
         else:
             await ctx.send(f"L'arête entre {user1_nick} et {user2_nick} n'existe pas !")
 
-    @graph.command(name='advanced')
+    #@graph.command(name='advanced')
     @debuggable
     async def graph_advanced(self, ctx, engine: str, *, attrs: str = ""):
-        try:
-            async with asyncio.timeout(10):
-                attrs2 = []
-                for a in attrs.split():
-                    try:
-                        mode, rest = a.split(':')
-                        name, value = rest.split('=')
-                        if mode not in ('graph', 'node', 'edge'):
-                            raise RuntimeException
-                    except:
-                        return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
-                    
-                    attrs2.append((mode, name, value))
+        if not self.bot.is_dev(ctx.author.id):
+            await ctx.send("Tu n'es pas développeuse !")
+            return
 
-                try:
-                    graph = self.render(engine=engine, attrs=attrs2)
-                except:
-                    return await ctx.send(f"Engine invalide: {engine}")
+        attrs2 = []
+        for a in attrs.split():
+            try:
+                mode, rest = a.split(':')
+                name, value = rest.split('=')
+                if mode not in ('graph', 'node', 'edge'):
+                    raise RuntimeException
+            except:
+                return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
             
+            attrs2.append((mode, name, value))
 
-                rendered = io.BytesIO(graph.pipe())
+        try:
+            graph = self.render(engine=engine, attrs=attrs2)
+        except:
+            return await ctx.send(f"Engine invalide: {engine}")
+    
 
-                file = discord.File(rendered, filename="graph.png")
-                await ctx.send(file=file)
+        rendered = io.BytesIO(graph.pipe())
 
-                rendered.close()
-        except TimeoutError:
-            await ctx.send("`?graph advanced` timed out!")
+        file = discord.File(rendered, filename="graph.png")
+        await ctx.send(file=file)
+
+        rendered.close()
 
     @graph.command(name='add')
     @debuggable
