@@ -41,7 +41,7 @@ class Graph(commands.Cog):
     @commands.group(invoke_without_command=True)
     @debuggable
     async def graph(self, ctx, engine: str = None):
-        rendered = io.BytesIO(self.render(None, engine).pipe())
+        rendered = io.BytesIO(self.render(center=None, engine=engine).pipe())
 
         file = discord.File(rendered, filename="graph.png")
         await ctx.send(file=file)
