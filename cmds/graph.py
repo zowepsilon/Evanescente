@@ -13,7 +13,7 @@ class Graph(commands.Cog):
 
         self.db = GraphDb(self.bot.cursor, "MeetingGraph")
 
-    def render(self, *, center: int = None) -> graphviz.Graph:
+    def render(self, *, center: int = None, engine: str = None) -> graphviz.Graph:
         if center is None:
             edges = self.db.get_graph()
         else:
@@ -26,9 +26,9 @@ class Graph(commands.Cog):
             nodes.add(center)
         
         if center is None:
-            g = graphviz.Graph(format='png', engine='sfdp')
+            g = graphviz.Graph(format='png', engine=engine)
         else:
-            g = graphviz.Graph(format='png', engine='twopi', graph_attr={'root': str(center), "overlap": "false"})
+            g = graphviz.Graph(format='png', engine=(engine or 'twopi'), graph_attr={'root': str(center), "overlap": "false"})
 
         for uid in nodes:
             g.node(str(uid), self.bot.nickname_cache.get_nick(uid))
@@ -40,8 +40,8 @@ class Graph(commands.Cog):
 
     @commands.group(invoke_without_command=True)
     @debuggable
-    async def graph(self, ctx):
-        rendered = io.BytesIO(self.render().pipe())
+    async def graph(self, ctx, engine: str = None):
+        rendered = io.BytesIO(self.render(None, engine).pipe())
 
         file = discord.File(rendered, filename="graph.png")
         await ctx.send(file=file)
