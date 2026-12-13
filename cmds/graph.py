@@ -26,7 +26,7 @@ class Graph(commands.Cog):
             nodes.add(center)
         
         if center is None:
-            g = graphviz.Graph(format='png', engine='neato')
+            g = graphviz.Graph(format='png', engine='sfdp')
         else:
             g = graphviz.Graph(format='png', engine='twopi', graph_attr={'root': str(center), "overlap": "false"})
 
