@@ -48,6 +48,7 @@ class Graph(commands.Cog):
 
         rendered.close()
 
+
     async def add(self, ctx, user1: discord.Member, user2: discord.Member):
         if user1.id == user2.id:
             await ctx.send("Tu ne peux pas ajouter d'arête triviale.")
@@ -75,6 +76,23 @@ class Graph(commands.Cog):
             await ctx.send(f"L'arête entre {user1_nick} et {user2_nick} a été supprimée !")
         else:
             await ctx.send(f"L'arête entre {user1_nick} et {user2_nick} n'existe pas !")
+
+    @graph.command(name='advanced')
+    @debuggable
+    async def graph_advanced(self, ctx, *, attrs: str):
+        graph = self.render()
+
+        for a in attrs.split():
+            mode, rest = a.split(':')
+            name, value = a.split('=')
+            graph.attr(mode, **{name: value})
+
+        rendered = io.BytesIO(graph.pipe())
+
+        file = discord.File(rendered, filename="graph.png")
+        await ctx.send(file=file)
+
+        rendered.close()
 
     @graph.command(name='add')
     @debuggable
