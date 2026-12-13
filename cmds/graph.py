@@ -28,6 +28,9 @@ class Graph(commands.Cog):
         graph_attr = {a[1]: a[2] for a in attrs if a[0] == "graph"}
         node_attr = {a[1]: a[2] for a in attrs if a[0] == "node"}
         edge_attr = {a[1]: a[2] for a in attrs if a[0] == "edge"}
+        print(graph_attr)
+        print(node_attr)
+        print(edge_attr)
         
         if center is None:
             g = graphviz.Graph(format='png', engine=engine, graph_attr=graph_attr, node_attr=node_attr, edge_attr=edge_attr)
