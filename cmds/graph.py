@@ -83,8 +83,14 @@ class Graph(commands.Cog):
         graph = self.render()
 
         for a in attrs.split():
-            mode, rest = a.split(':')
-            name, value = a.split('=')
+            try:
+                mode, rest = a.split(':')
+                name, value = a.split('=')
+                if mode not in ('graph', 'node', 'edge'):
+                    raise RuntimeException
+            except:
+                return await ctx.send("Syntaxe des attributs: {graph, node, edge}:name=value")
+
             graph.attr(mode, **{name: value})
 
         rendered = io.BytesIO(graph.pipe())
